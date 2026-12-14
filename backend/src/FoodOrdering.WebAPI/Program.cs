@@ -52,7 +52,13 @@ builder.Services.AddSignalR();
 builder.Services.AddControllers();
 
 // 6. JWT Authentication Setup
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "FoodOrderingApplicationSuperSecretJWTKey_2026";
+// No fallback key in code: set Jwt__Key (32+ chars) in the environment. Development
+// uses the value in appsettings.Development.json, which must never be used in production.
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+{
+    throw new InvalidOperationException("Jwt:Key is missing or shorter than 32 characters. Set the Jwt__Key environment variable.");
+}
 var issuer = builder.Configuration["Jwt:Issuer"] ?? "FoodOrderingAPI";
 var audience = builder.Configuration["Jwt:Audience"] ?? "FoodOrderingClient";
 
@@ -110,7 +116,7 @@ using (var scope = app.Services.CreateScope())
         var passwordHasher = services.GetRequiredService<IPasswordHasher>();
         // Automatically apply database schema and seed the initial menu catalog
         await context.Database.EnsureCreatedAsync();
-        await DbSeeder.SeedAsync(context, passwordHasher);
+        await DbSeeder.SeedAsync(context, passwordHasher, app.Environment.IsDevelopment());
     }
     catch (Exception ex)
     {

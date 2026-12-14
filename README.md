@@ -53,6 +53,8 @@ WebAPI  →  Application  →  Domain  ←  Infrastructure
 
 **Requirements:** .NET SDK, Node.js 18+. PostgreSQL is optional.
 
+**Security:** the API refuses to start without a `Jwt__Key` of 32+ characters outside Development (Development uses a throwaway key from `appsettings.Development.json`). The demo `admin@quickbite.com` and `customer@quickbite.com` accounts are only seeded in Development; create real accounts yourself in any other environment.
+
 ```bash
 # API  (creates and seeds the database on first start)
 cd backend

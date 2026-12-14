@@ -17,6 +17,7 @@ namespace FoodOrdering.WebAPI.Hubs
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"Order_{orderId}");
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task JoinAdminDashboard()
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, "AdminGroup");

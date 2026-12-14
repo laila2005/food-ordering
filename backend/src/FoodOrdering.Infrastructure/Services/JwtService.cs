@@ -20,7 +20,8 @@ namespace FoodOrdering.Infrastructure.Services
 
         public string GenerateToken(User user)
         {
-            var jwtKey = _configuration["Jwt:Key"] ?? "FoodOrderingApplicationSuperSecretJWTKey_2026";
+            var jwtKey = _configuration["Jwt:Key"]
+                ?? throw new InvalidOperationException("Jwt:Key is not configured.");
             var issuer = _configuration["Jwt:Issuer"] ?? "FoodOrderingAPI";
             var audience = _configuration["Jwt:Audience"] ?? "FoodOrderingClient";
             var durationMinutes = double.Parse(_configuration["Jwt:DurationMinutes"] ?? "1440");

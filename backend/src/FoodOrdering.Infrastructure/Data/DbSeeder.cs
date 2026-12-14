@@ -13,12 +13,12 @@ namespace FoodOrdering.Infrastructure.Data
 {
     public static class DbSeeder
     {
-        public static async Task SeedAsync(ApplicationDbContext context, IPasswordHasher passwordHasher)
+        public static async Task SeedAsync(ApplicationDbContext context, IPasswordHasher passwordHasher, bool seedDefaultAccounts = false)
         {
             await context.Database.EnsureCreatedAsync();
 
-            // Seed Default System Accounts
-            if (!await context.Users.AnyAsync(u => u.Email.ToLower() == "admin@quickbite.com"))
+            // Default accounts have well-known passwords: only created when explicitly requested (Development).
+            if (seedDefaultAccounts && !await context.Users.AnyAsync(u => u.Email.ToLower() == "admin@quickbite.com"))
             {
                 var adminUser = new User
                 {
@@ -30,7 +30,7 @@ namespace FoodOrdering.Infrastructure.Data
                 context.Users.Add(adminUser);
             }
 
-            if (!await context.Users.AnyAsync(u => u.Email.ToLower() == "customer@quickbite.com"))
+            if (seedDefaultAccounts && !await context.Users.AnyAsync(u => u.Email.ToLower() == "customer@quickbite.com"))
             {
                 var customerUser = new User
                 {
